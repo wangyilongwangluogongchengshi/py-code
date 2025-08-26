@@ -1,0 +1,31 @@
+{
+    "id": "chatcmpl-da345e33-8d46-9e54-9e59-b55041bf867f",
+    "choices": [
+        {
+            "finish_reason": "stop",
+            "index": 0,
+            "logprobs": null,
+            "message": {
+                "content": "根据提供的内容，可在一分钟内完成一年修行的道具是“**精神与时光屋便携版**”。",
+                "refusal": null,
+                "role": "assistant",
+                "annotations": null,
+                "audio": null,
+                "function_call": null,
+                "tool_calls": null
+            }
+        }
+    ],
+    "created": 1751954514,
+    "model": "qwen-plus",
+    "object": "chat.completion",
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+        "completion_tokens": 24,
+        "prompt_tokens": 870,
+        "total_tokens": 894,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": { "audio_tokens": null, "cached_tokens": 0 }
+    }
+}

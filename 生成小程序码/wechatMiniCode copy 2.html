@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>微信小程序二维码</title>
+        <style>
+            body {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                height: 100vh;
+                margin: 0;
+                font-family: Arial, sans-serif;
+                background-color: #f5f5f5;
+            }
+            .container {
+                text-align: center;
+                background-color: white;
+                padding: 20px;
+                border-radius: 10px;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            }
+            h1 {
+                color: #333;
+                margin-bottom: 20px;
+            }
+            .qrcode-container {
+                margin: 20px 0;
+            }
+            #qrcode {
+                max-width: 300px;
+                max-height: 300px;
+            }
+            .loading {
+                font-size: 16px;
+                color: #666;
+            }
+            .error {
+                color: red;
+                margin-top: 10px;
+            }
+            .description {
+                margin-top: 15px;
+                color: #666;
+                font-size: 14px;
+            }
+            .button-container {
+                margin-top: 20px;
+            }
+            button {
+                padding: 8px 15px;
+                margin-right: 10px;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+            #refreshBtn {
+                background-color: #07C160;
+                color: white;
+            }
+            #backBtn {
+                background-color: #f2f2f2;
+                color: #333;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>微信小程序二维码</h1>
+            <div class="qrcode-container">
+                <div id="loading" class="loading">正在加载二维码...</div>
+                <img id="qrcode" style="display: none" alt="微信小程序二维码" />
+                <div id="error" class="error" style="display: none"></div>
+                <div class="description" style="margin-top: 15px; color: #666; font-size: 14px;">
+                    扫描上方二维码进入微信小程序
+                </div>
+                <!-- <div class="button-container" style="margin-top: 20px;">
+                    <button id="refreshBtn" style="padding: 8px 15px; margin-right: 10px; background-color: #07C160; color: white; border: none; border-radius: 4px; cursor: pointer;">刷新二维码</button>
+                    <button id="backBtn" style="padding: 8px 15px; background-color: #f2f2f2; color: #333; border: none; border-radius: 4px; cursor: pointer;">返回</button>
+                </div> -->
+            </div>
+        </div>
+
+        <script>
+            const urlParams = new URLSearchParams(window.location.search);
+            const eqId = urlParams.get("eqId");
+            
+            function loadQRCode() {
+                const loadingElement = document.getElementById("loading");
+                const qrcodeImg = document.getElementById("qrcode");
+                const errorElement = document.getElementById("error");
+                
+                loadingElement.style.display = "block";
+                qrcodeImg.style.display = "none";
+                errorElement.style.display = "none";
+                
+                fetch(`http://localhost:3080/wechatMiniCode?eqId=${eqId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'image/png, image/jpeg, image/*'
+                    }
+                })
+                .then((response) => {
+                    if (!response.ok) {
+                        throw new Error(`服务器响应错误: ${response.status} ${response.statusText}`);
+                    }
+                    return response.blob();
+                })
+                .then((data) => {
+                    if (!data || data.size === 0) {
+                        throw new Error("获取到的二维码数据为空");
+                    }
+                    
+                    const imageUrl = URL.createObjectURL(data);
+                    qrcodeImg.src = imageUrl;
+                    qrcodeImg.style.display = "block";
+                    loadingElement.style.display = "none";
+                })
+                .catch((error) => {
+                    errorElement.textContent = error.message || "获取二维码失败，请重试";
+                    errorElement.style.display = "block";
+                    loadingElement.style.display = "none";
+                    console.error("Error:", error);
+                });
+            }
+            
+            // 页面加载时获取二维码
+            window.addEventListener('DOMContentLoaded', () => {
+                if (!eqId) {
+                    document.getElementById("error").textContent = "设备ID参数缺失，无法获取二维码";
+                    document.getElementById("error").style.display = "block";
+                    document.getElementById("loading").style.display = "none";
+                    return;
+                }
+                
+                loadQRCode();
+                
+                // 刷新按钮事件
+                document.getElementById("refreshBtn").addEventListener("click", loadQRCode);
+                
+                // 返回按钮事件
+                document.getElementById("backBtn").addEventListener("click", () => {
+                    window.history.back();
+                });
+            });
+        </script>
+    </body>
+</html>
